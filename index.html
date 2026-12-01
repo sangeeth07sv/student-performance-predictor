@@ -1,19 +1,80 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Student Performance Predictor</title>
-<style>body{margin:0;background:#101820;color:#e7edf2;font:16px system-ui}main{max-width:840px;margin:auto;padding:48px 22px}a{color:#81e6bd}h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.05}p{line-height:1.6;color:#b5c3ce}section,pre{background:#192731;border:1px solid #334856;border-radius:12px;padding:20px;overflow:auto}textarea{box-sizing:border-box;width:100%;min-height:110px;margin:12px 0;padding:14px;background:#101820;color:#fff;border:1px solid #607788;border-radius:8px;font:inherit}label{display:block;margin:12px 0}button{background:#81e6bd;color:#10251e;border:0;border-radius:7px;padding:10px 15px;font:inherit;font-weight:bold;cursor:pointer;margin:4px 6px 4px 0}li{margin:10px 0}</style>
-<main><h1>Student Performance Predictor</h1><p>Run a prediction, compare three regression models and inspect held-out performance. This demo uses synthetic data.</p>
-<section><form><label>Weekly study hours <input type="number" min="0" max="25" step="any" value="12" required></label><label>Attendance (%) <input type="number" min="50" max="100" step="any" value="85" required></label><label>Prior score <input type="number" min="20" max="95" step="any" value="70" required></label><button>Predict</button><button id="metrics" type="button">Show evaluation</button></form></section>
-<pre id="output" role="status">Results will appear here.</pre>
-<script>
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Explore how study time, attendance and prior scores affect an estimated academic score."><title>Student Performance Predictor</title><style>
+:root{color-scheme:dark;--bg:#101417;--panel:#191f23;--line:#303a40;--text:#f3f5f4;--muted:#a6b4b8;--accent:#9ee4be;--dark:#13251d;font:16px system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}a{color:inherit}
+.shell{max-width:1180px;margin:auto;padding:0 28px 52px}
+header{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:21px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700}.mark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--dark);font-size:18px}
+header a{color:var(--muted);text-underline-offset:4px;font-size:.875rem}
+.hero{padding:48px 0 30px}.hero h1{font-size:clamp(2.25rem,5vw,4.15rem);letter-spacing:-.055em;line-height:1.03;margin:0 0 14px;font-weight:750}
+p{color:var(--muted);line-height:1.58;margin:0}.hero p{max-width:620px}
+.grid{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(320px,1.25fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;min-width:0}
+h2{font-size:1.18rem;margin:0 0 6px;letter-spacing:-.018em}.hint{font-size:.875rem}
+form{display:grid;gap:13px;margin-top:20px}label{display:grid;gap:6px;font-size:.88rem;font-weight:650}
+input,select{width:100%;padding:10px 12px;border:1px solid #48575e;background:#11171a;border-radius:8px;color:var(--text);font:inherit;min-height:43px}
+button{font:inherit;font-weight:700;border-radius:9px;padding:11px 14px;cursor:pointer}
+.primary{color:var(--dark);background:var(--accent);border:1px solid var(--accent)}
+.secondary{color:var(--text);background:transparent;border:1px solid #526067}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}button:hover{filter:brightness(1.12)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.result{display:flex;flex-direction:column;justify-content:space-between;gap:24px;background:radial-gradient(ellipse at 88% 0%,var(--dark),var(--panel) 72%);}
+.value{font-size:clamp(2.35rem,6.5vw,5rem);line-height:1.05;letter-spacing:-.07em;margin:10px 0;color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.range{padding-top:16px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.range strong{display:block;margin:5px 0}
+.evaluation{margin-top:16px}.eval-head{display:flex;justify-content:space-between;align-items:start;gap:15px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);font-size:.875rem;margin-bottom:8px}
+th,td{text-align:right;padding:11px 7px;border-bottom:1px solid var(--line);font-size:.88rem}th:first-child,td:first-child{text-align:left}th{color:var(--muted)}
+.bars{display:grid;gap:10px;margin-top:16px}.bar-label{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.875rem}.track{height:6px;border-radius:4px;background:var(--line);overflow:hidden}.fill{background:var(--accent);height:100%}
+#input-error{color:#ffb7a7}.footer{margin-top:18px;font-size:.83rem}
+@media(max-width:720px){.shell{padding:0 16px 35px}header{padding:14px 0}.hero{padding:32px 0 22px}.grid{grid-template-columns:1fr}.card{padding:18px}.value{font-size:3rem}.eval-head{display:block}}
+
+:root{--accent:#9ee4be;--dark:#13251d}
+</style></head>
+<body><div class="shell">
+<header><div class="brand"><span class="mark" aria-hidden="true">↗</span><span>Study Lab</span></div><a href="https://github.com/sangeeth07sv/student-performance-predictor">Source on GitHub</a></header>
+<main>
+<section class="hero"><h1>Student Performance Predictor</h1><p>Explore how study time, attendance and prior scores affect an estimated academic score.</p></section>
+<div class="grid">
+<section class="card"><h2>Student inputs</h2><p class="hint">Change the inputs or run the sample.</p>
+<form novalidate><label>Weekly study hours <input type="number" min="0" max="25" step="any" value="12" required></label><label>Attendance (%) <input type="number" min="50" max="100" step="any" value="85" required></label><label>Prior score <input type="number" min="20" max="95" step="any" value="70" required></label><p role="alert" id="input-error"></p><div class="actions"><button class="primary" type="submit">Predict</button><button id="sample" class="secondary" type="button">Load sample</button></div></form></section>
+<section class="card result" aria-labelledby="result-title"><div><h2 id="result-title">Estimated score</h2><div class="value" id="value">—</div><p>points · academic score</p><p class="hint" id="status" role="status"></p></div>
+<div class="range"><p class="hint">Estimate ± typical holdout error</p><strong id="range">—</strong><p class="hint">Descriptive error range from synthetic test data.</p><div class="actions"><button class="secondary" type="button" id="metrics">View model evaluation</button></div></div></section>
+</div>
+<section class="card evaluation" id="evaluation" tabindex="-1"><div class="eval-head"><div><h2>Model evaluation</h2><p class="hint">100 held-out examples · lower MAE and higher R² are better</p></div></div>
+<table><caption>Three models tested on the same holdout split</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">R²</th></tr></thead><tbody><tr><th scope="row">Linear</th><td>4.69</td><td>0.851</td></tr><tr><th scope="row">Random Forest</th><td>5.20</td><td>0.818</td></tr><tr><th scope="row">Gradient Boosting</th><td>5.15</td><td>0.825</td></tr></tbody></table>
+<div class="bars"><h2>Feature importance</h2><p class="hint">Increase in linear-model MAE after shuffling each feature.</p><div><div class="bar-label"><span>Prior score</span><span>8.41</span></div><div class="track" aria-hidden="true"><div class="fill" style="width:100.00%"></div></div></div><div><div class="bar-label"><span>Weekly study hours</span><span>6.41</span></div><div class="track" aria-hidden="true"><div class="fill" style="width:76.14%"></div></div></div><div><div class="bar-label"><span>Attendance (%)</span><span>1.11</span></div><div class="track" aria-hidden="true"><div class="fill" style="width:13.20%"></div></div></div></div></section>
+<p class="footer">Educational demo using synthetic data. Predictions run in your browser.</p>
+</main></div><script>
 const model = {"base": [12, 85, 70], "baseline": 75.78764723476546, "factors": [1.1055824847705082, 0.22716220736856485, 0.5042729479888237], "offsets": {}, "metrics": {"data": "Synthetic educational sample", "held_out_rows": 100, "models": {"linear": {"mae": 4.690460134470959, "r2": 0.8514896214539793}, "random forest": {"mae": 5.199081967205484, "r2": 0.8184184173738763}, "gradient boosting": {"mae": 5.1453560435632975, "r2": 0.8248738356279184}}, "linear_feature_importance": {"Weekly study hours": 6.405536629577073, "Attendance (%)": 1.1108537163651953, "Prior score": 8.412933472165346}, "typical_absolute_error_80th_percentile": 7.415310016611549, "unit": "points"}};
 const form = document.querySelector('form');
-const output = document.querySelector('#output');
-form.addEventListener('submit', event => {
-    event.preventDefault();
-    const values = Array.from(form.querySelectorAll('input, select'), field => field.tagName === 'SELECT' ? field.value : field.valueAsNumber);
-    const estimate = model.baseline + model.factors.reduce((sum, factor, i) => sum + factor * (values[i] - model.base[i]), 0) + (model.offsets[values[3]] ?? 0);
-    output.textContent = JSON.stringify({estimate: Number(estimate.toFixed(2)), unit: model.metrics.unit, typical_absolute_error: Number(model.metrics.typical_absolute_error_80th_percentile.toFixed(2))}, null, 2);
-});
-document.querySelector('#metrics').addEventListener('click', () => {
-    output.textContent = JSON.stringify(model.metrics, null, 2);
-});
-</script></main></html>
+const fields = [...form.querySelectorAll('input, select')];
+const value = document.querySelector('#value');
+const range = document.querySelector('#range');
+const status = document.querySelector('#status');
+const error = document.querySelector('#input-error');
+const currency = model.metrics.unit === 'synthetic USD';
+const display = amount => currency
+  ? new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(amount)
+  : new Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format(amount);
+function predict() {
+  if (!form.checkValidity()) {
+    error.textContent = 'Check the highlighted field and use a value within its allowed range.';
+    form.reportValidity();
+    return;
+  }
+  error.textContent = '';
+  const inputs = fields.map(field => field.tagName === 'SELECT' ? field.value : field.valueAsNumber);
+  const estimate = model.baseline + model.factors.reduce((sum,factor,index) => sum + factor * (inputs[index]-model.base[index]),0) + (model.offsets[inputs[3]] ?? 0);
+  const band = model.metrics.typical_absolute_error_80th_percentile;
+  value.textContent = display(estimate);
+  range.textContent = display(estimate-band) + ' to ' + display(estimate+band);
+  status.textContent = 'Prediction updated from your inputs.';
+}
+form.addEventListener('submit', event => {event.preventDefault();predict();});
+form.addEventListener('input', () => {error.textContent='';});
+document.querySelector('#sample').addEventListener('click', () => {form.reset();predict();status.textContent='Sample prediction loaded.';});
+document.querySelector('#metrics').addEventListener('click', () => {const section=document.querySelector('#evaluation');section.scrollIntoView({block:'start'});section.focus({preventScroll:true});});
+predict();
+</script></body></html>
