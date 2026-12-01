@@ -1,6 +1,6 @@
 (() => {
 const model = {"base": [12, 85, 70], "baseline": 75.78764723476546, "factors": [1.1055824847705082, 0.22716220736856485, 0.5042729479888237], "offsets": {}, "metrics": {"data": "Synthetic educational sample", "held_out_rows": 100, "models": {"linear": {"mae": 4.690460134470959, "r2": 0.8514896214539793}, "random forest": {"mae": 5.199081967205484, "r2": 0.8184184173738763}, "gradient boosting": {"mae": 5.1453560435632975, "r2": 0.8248738356279184}}, "linear_feature_importance": {"Weekly study hours": 6.405536629577073, "Attendance (%)": 1.1108537163651953, "Prior score": 8.412933472165346}, "typical_absolute_error_80th_percentile": 7.415310016611549, "unit": "points"}};
-const api = "https://sangeeth-student-performance-predictor-api.onrender.com";
+const api = "https://sangeeth-student-performance-predictor.onrender.com";
 const form = document.querySelector('form');
 const fields = [...form.querySelectorAll('input, select')];
 const output = document.querySelector('#value');

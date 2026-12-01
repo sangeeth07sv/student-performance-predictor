@@ -7,7 +7,7 @@ Exercise: Remove attendance from the feature matrix, rebuild the app and compare
 ## Live app
 
 - [Vercel dashboard](https://student-performance-predictor-navy.vercel.app/)
-- [FastAPI documentation](https://sangeeth-student-performance-predictor-api.onrender.com/docs)
+- [FastAPI documentation](https://sangeeth-student-performance-predictor.onrender.com/docs)
 
 ## Run locally
 
